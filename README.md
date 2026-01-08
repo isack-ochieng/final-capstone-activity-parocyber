@@ -1,260 +1,221 @@
-Network Penetration Testing & Traffic Analysis Lab Report
+# Penetration Test Report: Web and Network Security Assessment
 
-Prepared by:
-Isack Ochieng
+**Author:** Isack Ochieng
 
-1. Lab Context and Test Environment
+**Institution** Parocyber
 
-This assessment documents a series of controlled penetration testing exercises conducted against intentionally vulnerable systems. The purpose was to identify common misconfigurations and insecure implementations across web applications, file-sharing services, and network communications.
+**Assessment Type:** Academic / Skills Assessment
 
-Operating Platform
+**Date:** 9th December 2025
 
-Kali Linux (Ethical Hacker Course Virtual Machine)
+---
 
-Target Address Spaces
+## 1. Executive Summary
 
-10.5.5.0/24
+This document presents the results of a controlled penetration testing exercise conducted against multiple intentionally vulnerable systems within isolated lab networks. The purpose of the assessment was to identify common security weaknesses affecting web applications, web servers, file-sharing services, and network communications, and to demonstrate the ability to document findings in a professional security report format.
 
-192.168.0.0/24
+Testing was limited to the networks **10.5.5.0/24** and **192.168.0.0/24** and was performed strictly for educational purposes.
 
-Primary Utilities
+---
 
-Nmap
+## 2. Scope and Environment
 
-smbclient
+### 2.1 In-Scope Assets
 
-Wireshark
+* Web application hosted at 10.5.5.12
+* SMB server located within the 10.5.5.0/24 network
+* Web server at 10.5.5.11
+* Host at 192.168.0.10
 
-Web browser (manual inspection)
+### 2.2 Testing Platform
 
-All testing was performed in an authorized lab environment strictly for academic purposes.
+* Kali Linux (Ethical Hacker Course Virtual Machine)
 
-2. Assessment Goals
+### 2.3 Tools Utilized
 
-The objectives of this engagement were to:
+* Nmap (network and service enumeration)
+* smbclient (SMB share enumeration)
+* Wireshark (PCAP analysis)
+* Web browser (manual testing and verification)
 
-Discover insecure web application behavior
+---
 
-Identify exposed directories and sensitive resources
+## 3. Methodology
 
-Enumerate SMB services and misconfigured file shares
+The assessment followed a structured penetration testing approach:
 
-Analyze captured network traffic for information leakage
+1. Reconnaissance and enumeration
+2. Vulnerability identification
+3. Controlled exploitation
+4. Evidence collection
+5. Remediation analysis
 
-Recommend effective remediation strategies for each finding
+Each challenge represents a different attack surface commonly encountered in real-world environments.
 
-3. Challenge 1 – Web Application SQL Injection
-3.1 Vulnerability Summary
+---
 
-A SQL injection vulnerability was identified within the Damn Vulnerable Web Application (DVWA) when configured at a low security level. Improper handling of user input allowed direct interaction with backend database queries.
+## 4. Findings and Analysis
 
-3.2 Evidence of Exploitation
+## 4.1 Challenge 1 – SQL Injection (Web Application)
 
-Vulnerable Input Field Identified
+### Vulnerability Description
 
-<img width="638" height="140" alt="SQL injection input field" src="https://github.com/user-attachments/assets/91193dbd-4875-4f9c-9432-c45a9d2f6857" />
+A SQL injection vulnerability was identified in the Damn Vulnerable Web Application (DVWA) when configured at a low security level. User-supplied input was not properly sanitized, allowing arbitrary SQL queries to be executed against the backend database.
 
-User Credentials Extracted from Database
+### Evidence
 
-<img width="536" height="62" alt="Bob Smith user account" src="https://github.com/user-attachments/assets/7f5a6f99-8752-48f4-a468-360abb7aaf32" />
+**Vulnerable Input Field**
 
-Password Hash Successfully Cracked (MD5)
+<img src="https://github.com/user-attachments/assets/91193dbd-4875-4f9c-9432-c45a9d2f6857" width="638" />
 
-<img width="1066" height="418" alt="Password cracked" src="https://github.com/user-attachments/assets/e8b3dc53-7a1a-4ec1-84fe-c8009fa55f5d" />
+**Extracted Database Credentials**
 
-Authenticated Access as Compromised User
+<img src="https://github.com/user-attachments/assets/7f5a6f99-8752-48f4-a468-360abb7aaf32" width="536" />
 
-<img width="766" height="437" alt="SSH login and flag access" src="https://github.com/user-attachments/assets/4a6f4dfa-bea1-4dc1-aa78-01ef65a4833c" />
-3.3 Results
+**Cracked Password Hash**
 
-Username: smithy
+<img src="https://github.com/user-attachments/assets/e8b3dc53-7a1a-4ec1-84fe-c8009fa55f5d" width="800" />
 
-Password: password
+**Authenticated Access to Target System**
 
-User Home Directory: /home/smithy/
+<img src="https://github.com/user-attachments/assets/4a6f4dfa-bea1-4dc1-aa78-01ef65a4833c" width="700" />
 
-Flag File: my_passwords.txt
+### Results
 
-Challenge Code: 8748wf8j
+* Username: **smithy**
+* Password: **password**
+* Flag File Location: `/home/smithy/`
+* Flag Filename: `my_passwords.txt`
+* Challenge Code: **8748wf8j**
 
-3.4 Recommended Mitigations
+### Remediation Recommendations
 
-To prevent SQL injection vulnerabilities:
+* Implement prepared statements and parameterized queries
+* Validate and sanitize all user input
+* Enforce least-privilege permissions for database accounts
+* Disable verbose SQL error messages
+* Use modern password hashing algorithms (bcrypt or Argon2)
 
-Implement prepared statements and parameterized queries
+---
 
-Enforce strict input validation and sanitization
+## 4.2 Challenge 2 – Web Server Directory Listing
 
-Apply least-privilege principles to database accounts
+### Vulnerability Description
 
-Suppress detailed SQL error messages in production
+Directory indexing was enabled on the Apache web server, allowing unauthenticated users to browse internal directories and access sensitive files.
 
-Replace weak hashing (MD5) with bcrypt or Argon2
+### Evidence
 
-4. Challenge 2 – Web Server Directory Exposure
-4.1 Vulnerability Summary
+**Directory Enumeration via Nmap**
 
-The Apache web server was found to have directory indexing enabled, allowing unauthenticated users to browse internal directories and files via a web browser.
+<img src="https://github.com/user-attachments/assets/69586995-638a-4639-ba57-f11c3377dd70" width="740" />
 
-4.2 Reconnaissance Findings
+**Accessible Configuration Directory**
 
-Directory Enumeration Using Nmap
+<img src="https://github.com/user-attachments/assets/233aef9b-2845-4db1-9cf8-f1ffeed32927" width="631" />
 
-<img width="740" height="295" alt="Nmap HTTP enumeration" src="https://github.com/user-attachments/assets/69586995-638a-4639-ba57-f11c3377dd70" />
+**Flag File Discovery**
 
-Manual Inspection of Exposed Configuration Directory
+<img src="https://github.com/user-attachments/assets/b0d3b202-be18-45d8-b570-c3ce065955ab" width="642" />
 
-<img width="631" height="377" alt="Config directory contents" src="https://github.com/user-attachments/assets/233aef9b-2845-4db1-9cf8-f1ffeed32927" />
+### Accessible Directories
 
-Flag File Located Through Directory Listing
+* `/config/`
+* `/docs/`
+* `/external/`
 
-<img width="642" height="231" alt="Challenge 2 flag" src="https://github.com/user-attachments/assets/b0d3b202-be18-45d8-b570-c3ce065955ab" />
-4.3 Exposed Directories
+### Results
 
-The following directories were accessible via browser-based enumeration:
+* File Location: `/config/db_form.html`
+* Filename: `db_form.html`
+* Challenge Code: **aWe-4975**
 
-/config/
+### Remediation Recommendations
 
-/docs/
+* Disable directory indexing (`Options -Indexes`)
+* Add default index files to web directories
+* Restrict access to sensitive paths
 
-/external/
+---
 
-4.4 Flag Details
+## 4.3 Challenge 3 – SMB Share Enumeration
 
-File Location: /config/db_form.html
+### Vulnerability Description
 
-Filename: db_form.html
+An SMB server was discovered with multiple shares accessible without authentication, exposing internal files to anonymous users.
 
-Challenge Code: aWe-4975
+### Evidence
 
-4.5 Recommended Mitigations
+**Anonymous Share Enumeration**
 
-Disable directory indexing using server configuration (e.g., Options -Indexes)
+<img src="https://github.com/user-attachments/assets/2587edb3-6fb5-49c3-a037-97b363cbb1b5" width="661" />
 
-Ensure default index files (index.html) are present
+**SMB Enumeration via Nmap**
 
-Restrict access to sensitive directories using access controls
+<img src="https://github.com/user-attachments/assets/db54153c-85e5-4c46-baef-637b9d69cb3c" width="460" />
 
-5. Challenge 3 – SMB Share Enumeration
-5.1 Service Discovery
+**Flag Retrieval Process**
 
-An SMB service was identified on the internal network through port scanning.
+<img src="https://github.com/user-attachments/assets/fda4b277-ef7c-4202-a249-c2295fd08895" width="623" />
+<img src="https://github.com/user-attachments/assets/fa6fd656-d6d6-40b2-8123-04508e28398c" width="623" />
+<img src="https://github.com/user-attachments/assets/df875fb9-3726-4cc2-b7c8-3e95c6bdcde4" width="861" />
+<img src="https://github.com/user-attachments/assets/5c9fa2c1-cfbc-4c76-b304-8ad44749e5a7" width="470" />
 
-Host: 10.5.5.14
+### Results
 
-Open Ports: 139, 445 (Samba)
+* SMB Host: **10.5.5.14**
+* Anonymous Shares: `workfiles`, `print$`, `IPC$`
+* Flag Share: **print$**
+* Filename: `sxij42.txt`
+* Challenge Code: **NWs39691**
 
-5.2 Enumeration Evidence
+### Remediation Recommendations
 
-Anonymous Share Listing
+* Disable anonymous SMB access
+* Restrict SMB services using firewalls and ACLs
+* Limit SMB exposure to trusted hosts
 
-<img width="661" height="356" alt="SMB shares list" src="https://github.com/user-attachments/assets/2587edb3-6fb5-49c3-a037-97b363cbb1b5" />
+---
 
-SMB Share Enumeration via Nmap Script
+## 4.4 Challenge 4 – PCAP Analysis
 
-<img width="460" height="185" alt="SMB enumeration scan" src="https://github.com/user-attachments/assets/db54153c-85e5-4c46-baef-637b9d69cb3c" />
+### Vulnerability Description
 
-File Discovery in Accessible Shares
+Network traffic analysis revealed sensitive information transmitted in clear text over HTTP, allowing passive interception of data.
 
-<img width="623" height="79" alt="SMB file search" src="https://github.com/user-attachments/assets/fda4b277-ef7c-4202-a249-c2295fd08895" /> <img width="623" height="79" alt="Additional SMB file" src="https://github.com/user-attachments/assets/fa6fd656-d6d6-40b2-8123-04508e28398c" /> <img width="861" height="55" alt="Flag copied" src="https://github.com/user-attachments/assets/df875fb9-3726-4cc2-b7c8-3e95c6bdcde4" /> <img width="470" height="100" alt="Flag opened" src="https://github.com/user-attachments/assets/5c9fa2c1-cfbc-4c76-b304-8ad44749e5a7" />
-5.3 Share Analysis
+### Evidence
 
-Available Shares
+**Packet Capture Analysis**
 
-homes
+<img src="https://github.com/user-attachments/assets/0475cebc-1f5f-446a-9e64-cb413ab3fea0" width="900" />
 
-workfiles
+**Exposed Resource Identified**
 
-print$
+<img src="https://github.com/user-attachments/assets/040d6f12-b983-4e64-889c-a31e842a2ea2" width="820" />
+<img src="https://github.com/user-attachments/assets/717b8e67-1549-487e-962d-dc11a5b831bb" width="815" />
 
-IPC$
+### Results
 
-Anonymous Access Enabled
+* Target IP: **10.5.5.11**
+* Exposed URL: `http://10.5.5.11/data/user_accounts.xml`
+* Challenge Code: **21z-1478K**
 
-workfiles
+### Remediation Recommendations
 
-print$
+* Enforce HTTPS for all web services
+* Encrypt data in transit using TLS
+* Avoid transmitting sensitive data in clear text
 
-IPC$
+---
 
-5.4 Flag Details
+## 5. Conclusion
 
-Share Name: print$
+This assessment demonstrated how common misconfigurations and insecure defaults can result in significant information exposure. The findings reinforce the importance of secure configuration management, encryption, access control, and defense-in-depth strategies within enterprise environments.
 
-Filename: sxij42.txt
+---
 
-Challenge Code: NWs39691
+## 6.  Disclaimer
 
-5.5 Recommended Mitigations
+This document represents the final capstone assessment for the Ethical Hacker bootcamp conducted by ParoCyber in collaboration with the Cisco Networking Academy. The assessment served as a final evaluation of the knowledge and practical skills acquired throughout the training program.
 
-Disable anonymous and guest SMB access
-
-Restrict SMB exposure using firewalls and ACLs
-
-Limit SMB services to trusted internal hosts only
-
-6. Challenge 4 – Packet Capture (PCAP) Analysis
-6.1 File Analysis Overview
-
-A packet capture file (SA.pcap) was analyzed to identify sensitive data transmitted in clear text over the network.
-
-Analysis Tool
-
-Wireshark
-
-6.2 Observations
-
-Target Host IP: 10.5.5.11
-
-Discovered Directories:
-
-/test/
-
-/data/
-
-/includes/
-
-/passwords/
-
-/styles/
-
-/javascript/
-
-/webservices/
-
-<img width="1355" height="414" alt="Wireshark packet analysis" src="https://github.com/user-attachments/assets/0475cebc-1f5f-446a-9e64-cb413ab3fea0" />
-6.3 Flag Retrieval
-
-Exposed Resource URL
-
-<img width="820" height="382" alt="Flag URL" src="https://github.com/user-attachments/assets/040d6f12-b983-4e64-889c-a31e842a2ea2" />
-
-Flag File Content
-
-<img width="815" height="603" alt="Challenge 4 flag" src="https://github.com/user-attachments/assets/717b8e67-1549-487e-962d-dc11a5b831bb" />
-
-URL: http://10.5.5.11/data/user_accounts.xml
-
-Challenge Code: 21z-1478K
-
-6.4 Recommended Mitigations
-
-Enforce HTTPS for all web services
-
-Encrypt sensitive data in transit using TLS
-
-Avoid transmitting credentials or sensitive files in clear text
-
-7. Lessons Learned
-
-Default configurations frequently expose sensitive resources
-
-Anonymous access significantly increases attack surface
-
-Unencrypted traffic enables passive information disclosure
-
-Layered security controls are essential for effective defense
-
-8. Ethical Use Statement
-
-All techniques demonstrated in this report were executed within a controlled and authorized lab environment for educational evaluation only. No testing was performed against unauthorized systems.
+All activities described in this report were performed exclusively within a controlled and authorized virtual laboratory environment provided for examination purposes. No testing was conducted against live systems, production networks or unauthorized targets.
