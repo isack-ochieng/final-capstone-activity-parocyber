@@ -1,114 +1,117 @@
-# 🛡️ Capstone Project: Network & Web Application Security Assessment
+Network Penetration Testing & Traffic Analysis Lab Report
 
-**Author**
-Caleb Kutani
+Prepared by:
+Isack Ochieng
 
-# Environment
+1. Lab Context and Test Environment
 
->> Kali Linux (Ethical Hacker Course VM)
+This assessment documents a series of controlled penetration testing exercises conducted against intentionally vulnerable systems. The purpose was to identify common misconfigurations and insecure implementations across web applications, file-sharing services, and network communications.
 
->> Target Networks: 10.5.5.0/24, 192.168.0.0/24
+Operating Platform
 
->> Tools: Nmap, smbclient, Wireshark, Browser
+Kali Linux (Ethical Hacker Course Virtual Machine)
 
-# 📌 Project Overview
+Target Address Spaces
 
-This capstone project focuses on practical reconnaissance, enumeration, and vulnerability analysis techniques used in real-world cybersecurity assessments. The project covers web application enumeration, directory listing analysis, SQL injection remediation, SMB share enumeration, and packet capture (PCAP) analysis.
+10.5.5.0/24
 
-All activities were conducted in a controlled lab environment for educational purposes only.
+192.168.0.0/24
 
-# 🎯 Objectives
+Primary Utilities
 
->> Identify exposed web directories and sensitive files
+Nmap
 
->> Analyze common web vulnerabilities and propose remediation
+smbclient
 
->> Enumerate SMB services and unsecured file shares
+Wireshark
 
->> Analyze network traffic using PCAP files
+Web browser (manual inspection)
 
->> Document findings and security recommendations
+All testing was performed in an authorized lab environment strictly for academic purposes.
 
-# 🧰 Tools & Technologies Used
+2. Assessment Goals
 
->> Nmap (service discovery & enumeration)
+The objectives of this engagement were to:
 
->> smbclient / enum scripts
+Discover insecure web application behavior
 
->> Wireshark
+Identify exposed directories and sensitive resources
 
->> Web browser (manual inspection)
+Enumerate SMB services and misconfigured file shares
 
->> Linux (Kali)
+Analyze captured network traffic for information leakage
 
+Recommend effective remediation strategies for each finding
 
-# 🧪 Challenge 1: SQL Injection
-**Vulnerability Identified**
+3. Challenge 1 – Web Application SQL Injection
+3.1 Vulnerability Summary
 
-SQL Injection in DVWA (Low Security)
+A SQL injection vulnerability was identified within the Damn Vulnerable Web Application (DVWA) when configured at a low security level. Improper handling of user input allowed direct interaction with backend database queries.
 
-**Key Actions**
+3.2 Evidence of Exploitation
 
->> Identified vulnerable input field
+Vulnerable Input Field Identified
 
-<img width="638" height="140" alt="chal1 1 input field" src="https://github.com/user-attachments/assets/91193dbd-4875-4f9c-9432-c45a9d2f6857" />
+<img width="638" height="140" alt="SQL injection input field" src="https://github.com/user-attachments/assets/91193dbd-4875-4f9c-9432-c45a9d2f6857" />
 
->> Extracted credentials from users table
+User Credentials Extracted from Database
 
-<img width="536" height="62" alt="1  Bob Smith&#39;s (smithy account)" src="https://github.com/user-attachments/assets/7f5a6f99-8752-48f4-a468-360abb7aaf32" />
+<img width="536" height="62" alt="Bob Smith user account" src="https://github.com/user-attachments/assets/7f5a6f99-8752-48f4-a468-360abb7aaf32" />
 
->> Cracked MD5 password hash
+Password Hash Successfully Cracked (MD5)
 
-<img width="1066" height="418" alt="chal1 3 pwd cracked" src="https://github.com/user-attachments/assets/e8b3dc53-7a1a-4ec1-84fe-c8009fa55f5d" />
+<img width="1066" height="418" alt="Password cracked" src="https://github.com/user-attachments/assets/e8b3dc53-7a1a-4ec1-84fe-c8009fa55f5d" />
 
->> Logged in as Bob Smith via SSH
+Authenticated Access as Compromised User
 
-<img width="766" height="437" alt="2  flag 1 found" src="https://github.com/user-attachments/assets/4a6f4dfa-bea1-4dc1-aa78-01ef65a4833c" />
-
-
-**Findings**
+<img width="766" height="437" alt="SSH login and flag access" src="https://github.com/user-attachments/assets/4a6f4dfa-bea1-4dc1-aa78-01ef65a4833c" />
+3.3 Results
 
 Username: smithy
 
 Password: password
 
-Flag File Location: /home/smithy/
+User Home Directory: /home/smithy/
 
-Flag Filename: my_passwords.txt
+Flag File: my_passwords.txt
 
-flag ccode: 8748wf8j
+Challenge Code: 8748wf8j
 
-**SQL Injection Remediation**
+3.4 Recommended Mitigations
 
->> Use prepared statements
+To prevent SQL injection vulnerabilities:
 
->> Input validation and sanitization
+Implement prepared statements and parameterized queries
 
->> Least-privilege database accounts
+Enforce strict input validation and sanitization
 
->> Hide detailed SQL error messages
+Apply least-privilege principles to database accounts
 
->> Use secure password hashing (bcrypt/Argon2)
+Suppress detailed SQL error messages in production
 
+Replace weak hashing (MD5) with bcrypt or Argon2
 
-#🌐 Challenge 2: Web Server Vulnerabilities
-**Vulnerability Identified**
+4. Challenge 2 – Web Server Directory Exposure
+4.1 Vulnerability Summary
 
-Directory listing enabled on Apache web server
+The Apache web server was found to have directory indexing enabled, allowing unauthenticated users to browse internal directories and files via a web browser.
 
-**Reconnaissance Command**
->> nmap --script http-enum -p 80 10.5.5.12
+4.2 Reconnaissance Findings
 
-<img width="740" height="295" alt="chal 2 2  nmap scan for files" src="https://github.com/user-attachments/assets/69586995-638a-4639-ba57-f11c3377dd70" />
+Directory Enumeration Using Nmap
 
->> Checking the /config/ filepath
+<img width="740" height="295" alt="Nmap HTTP enumeration" src="https://github.com/user-attachments/assets/69586995-638a-4639-ba57-f11c3377dd70" />
 
- <img width="631" height="377" alt="chal2 2  config file" src="https://github.com/user-attachments/assets/233aef9b-2845-4db1-9cf8-f1ffeed32927" />
- 
-<img width="642" height="231" alt="chal2 3  flag found" src="https://github.com/user-attachments/assets/b0d3b202-be18-45d8-b570-c3ce065955ab" />
+Manual Inspection of Exposed Configuration Directory
 
+<img width="631" height="377" alt="Config directory contents" src="https://github.com/user-attachments/assets/233aef9b-2845-4db1-9cf8-f1ffeed32927" />
 
-**Accessible Directories**
+Flag File Located Through Directory Listing
+
+<img width="642" height="231" alt="Challenge 2 flag" src="https://github.com/user-attachments/assets/b0d3b202-be18-45d8-b570-c3ce065955ab" />
+4.3 Exposed Directories
+
+The following directories were accessible via browser-based enumeration:
 
 /config/
 
@@ -116,135 +119,142 @@ Directory listing enabled on Apache web server
 
 /external/
 
-**Flag Discovery**
+4.4 Flag Details
 
-Location: /config/db_form.html
+File Location: /config/db_form.html
 
 Filename: db_form.html
 
-flag code: aWe-4975
+Challenge Code: aWe-4975
 
-**Directory Listing Remediation**
+4.5 Recommended Mitigations
 
->> Disable directory indexing (Options -Indexes)
+Disable directory indexing using server configuration (e.g., Options -Indexes)
 
->> Add default index files (index.html)
+Ensure default index files (index.html) are present
 
+Restrict access to sensitive directories using access controls
 
-# 🗄️ Challenge 3: SMB Enumeration
-**SMB Host Identified**
+5. Challenge 3 – SMB Share Enumeration
+5.1 Service Discovery
 
-IP Address: 10.5.5.14
-Ports: 139, 445 (Samba)
+An SMB service was identified on the internal network through port scanning.
 
-**Enumeration Commands**
->> smbclient -L //10.5.5.14 -N
+Host: 10.5.5.14
 
-<img width="661" height="356" alt="chal3 4 files found" src="https://github.com/user-attachments/assets/2587edb3-6fb5-49c3-a037-97b363cbb1b5" />
+Open Ports: 139, 445 (Samba)
 
->> nmap --script smb-enum-shares.nse -p 445 10.5.5.14
+5.2 Enumeration Evidence
 
-<img width="460" height="185" alt="chal3 3 network scan" src="https://github.com/user-attachments/assets/db54153c-85e5-4c46-baef-637b9d69cb3c" />
+Anonymous Share Listing
 
->> searching through OTHER directory
+<img width="661" height="356" alt="SMB shares list" src="https://github.com/user-attachments/assets/2587edb3-6fb5-49c3-a037-97b363cbb1b5" />
 
-<img width="623" height="79" alt="chal3 6 file found" src="https://github.com/user-attachments/assets/fda4b277-ef7c-4202-a249-c2295fd08895" /> 
+SMB Share Enumeration via Nmap Script
 
->> found another file
+<img width="460" height="185" alt="SMB enumeration scan" src="https://github.com/user-attachments/assets/db54153c-85e5-4c46-baef-637b9d69cb3c" />
 
- <img width="623" height="79" alt="chal3 6 file found" src="https://github.com/user-attachments/assets/fa6fd656-d6d6-40b2-8123-04508e28398c" />
+File Discovery in Accessible Shares
 
-<img width="861" height="55" alt="chal3 7  flag copied" src="https://github.com/user-attachments/assets/df875fb9-3726-4cc2-b7c8-3e95c6bdcde4" />
+<img width="623" height="79" alt="SMB file search" src="https://github.com/user-attachments/assets/fda4b277-ef7c-4202-a249-c2295fd08895" /> <img width="623" height="79" alt="Additional SMB file" src="https://github.com/user-attachments/assets/fa6fd656-d6d6-40b2-8123-04508e28398c" /> <img width="861" height="55" alt="Flag copied" src="https://github.com/user-attachments/assets/df875fb9-3726-4cc2-b7c8-3e95c6bdcde4" /> <img width="470" height="100" alt="Flag opened" src="https://github.com/user-attachments/assets/5c9fa2c1-cfbc-4c76-b304-8ad44749e5a7" />
+5.3 Share Analysis
 
-Flag Found
+Available Shares
 
-<img width="470" height="100" alt="chal3 8  flag opened" src="https://github.com/user-attachments/assets/5c9fa2c1-cfbc-4c76-b304-8ad44749e5a7" />
+homes
 
+workfiles
 
-**Shares Found**
+print$
 
->> homes
+IPC$
 
->> workfiles
+Anonymous Access Enabled
 
->> print$
+workfiles
 
->> IPC$
+print$
 
+IPC$
 
-**Anonymous Access Confirmed**
+5.4 Flag Details
 
->> workfiles
-
->> print$
-
->> IPC$
-
-**Challenge 3 Flag**
-
-Share: print$
+Share Name: print$
 
 Filename: sxij42.txt
 
-Flag Code: NWs39691
+Challenge Code: NWs39691
 
-**SMB Remediation**
+5.5 Recommended Mitigations
 
->> Disable anonymous/guest access
+Disable anonymous and guest SMB access
 
->> Restrict SMB using firewalls and ACLs
+Restrict SMB exposure using firewalls and ACLs
 
+Limit SMB services to trusted internal hosts only
 
-# 📡 Challenge 4: PCAP Analysis
+6. Challenge 4 – Packet Capture (PCAP) Analysis
+6.1 File Analysis Overview
 
-**File Analyzed**
+A packet capture file (SA.pcap) was analyzed to identify sensitive data transmitted in clear text over the network.
 
-SA.pcap
+Analysis Tool
 
-**Tool**
+Wireshark
 
->> Wireshark
+6.2 Observations
 
->> Kali Linux
+Target Host IP: 10.5.5.11
 
->> TCP/IP knowledge
+Discovered Directories:
 
->> HTTP protocol analysis
+/test/
 
-**Findings**
+/data/
 
->> Target IP Address: (10.5.5.11)
+/includes/
 
->> Directories Observed:
- /test/ , /data/ , /includes/ , /passwords/, /styles/,  /javascript/ , /webservices/
+/passwords/
 
-<img width="1355" height="414" alt="chal4 2 packet analysis" src="https://github.com/user-attachments/assets/0475cebc-1f5f-446a-9e64-cb413ab3fea0" />
+/styles/
 
->> Flag URL: (http://10.5.5.11/data/user_accounts.xml)
+/javascript/
 
-<img width="820" height="382" alt="chal4 3 file found" src="https://github.com/user-attachments/assets/040d6f12-b983-4e64-889c-a31e842a2ea2" />
+/webservices/
 
-<img width="815" height="603" alt="chal4 1 flag found" src="https://github.com/user-attachments/assets/717b8e67-1549-487e-962d-dc11a5b831bb" />
+<img width="1355" height="414" alt="Wireshark packet analysis" src="https://github.com/user-attachments/assets/0475cebc-1f5f-446a-9e64-cb413ab3fea0" />
+6.3 Flag Retrieval
 
->> Flag Code: 21z-1478K
+Exposed Resource URL
 
-**PCAP Remediation**
+<img width="820" height="382" alt="Flag URL" src="https://github.com/user-attachments/assets/040d6f12-b983-4e64-889c-a31e842a2ea2" />
 
->> Use HTTPS instead of HTTP
+Flag File Content
 
->> Encrypt sensitive network traffic
+<img width="815" height="603" alt="Challenge 4 flag" src="https://github.com/user-attachments/assets/717b8e67-1549-487e-962d-dc11a5b831bb" />
 
+URL: http://10.5.5.11/data/user_accounts.xml
 
-# 🧠 Key Takeaways
+Challenge Code: 21z-1478K
 
->> Misconfigurations lead to serious data exposure
+6.4 Recommended Mitigations
 
->> Anonymous access is a critical security risk
+Enforce HTTPS for all web services
 
->> Encryption is essential for protecting data in transit
+Encrypt sensitive data in transit using TLS
 
->> Defense-in-depth is crucial for enterprise security
+Avoid transmitting credentials or sensitive files in clear text
 
-#⚠️ Disclaimer
+7. Lessons Learned
 
-All activities were performed in an authorized lab environment for educational purposes only.
+Default configurations frequently expose sensitive resources
+
+Anonymous access significantly increases attack surface
+
+Unencrypted traffic enables passive information disclosure
+
+Layered security controls are essential for effective defense
+
+8. Ethical Use Statement
+
+All techniques demonstrated in this report were executed within a controlled and authorized lab environment for educational evaluation only. No testing was performed against unauthorized systems.
